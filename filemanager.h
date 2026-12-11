@@ -2,6 +2,8 @@
 #define FILEMANAGER_H
 
 #include <QMainWindow>
+#include <QModelIndex>
+#include <QPoint>
 
 class QFileSystemModel;
 class QTreeView;
@@ -20,6 +22,8 @@ private slots:
     void saveProjectJson();
     void loadProjectJson();
     void exportText();
+    void importText();
+    void importBinary();
     void exportBinary();
 
 private:
