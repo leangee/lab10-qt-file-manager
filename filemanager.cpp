@@ -13,6 +13,9 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLabel>
+#include <QLineEdit>
+#include <QMenuBar>
+#include <QStatusBar>
 #include <QMenu>
 #include <QMessageBox>
 #include <QStandardPaths>
