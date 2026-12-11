@@ -60,7 +60,9 @@ FileManager::FileManager(QWidget *parent) : QMainWindow(parent)
     menu->addAction("Сохранить пример JSON", this, &FileManager::saveProjectJson);
     menu->addAction("Загрузить JSON", this, &FileManager::loadProjectJson);
     menu->addAction("Экспорт TXT", this, &FileManager::exportText);
+    menu->addAction("Прочитать TXT", this, &FileManager::importText);
     menu->addAction("Экспорт BIN", this, &FileManager::exportBinary);
+    menu->addAction("Прочитать BIN", this, &FileManager::importBinary);
 }
 
 void FileManager::showFileInfo(const QModelIndex &index)
@@ -179,4 +181,39 @@ void FileManager::exportBinary()
     QDataStream stream(&file);
     stream.setVersion(QDataStream::Qt_6_0);
     stream << QString("ShoppingList") << qint32(2) << QString("Молоко") << QString("Хлеб");
+}
+
+void FileManager::importText()
+{
+    const QString path = QFileDialog::getOpenFileName(this, "Открыть текстовый файл", QString(), "Text (*.txt);;All files (*)");
+    if (path.isEmpty()) return;
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        QMessageBox::warning(this, "Ошибка", file.errorString()); return;
+    }
+    QTextStream stream(&file);
+    const QString content = stream.readAll();
+    QMessageBox::information(this, "Содержимое файла", content.left(4000));
+}
+
+void FileManager::importBinary()
+{
+    const QString path = QFileDialog::getOpenFileName(this, "Открыть бинарный файл", QString(), "Binary (*.bin);;All files (*)");
+    if (path.isEmpty()) return;
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly)) {
+        QMessageBox::warning(this, "Ошибка", file.errorString()); return;
+    }
+    QDataStream stream(&file);
+    stream.setVersion(QDataStream::Qt_6_0);
+    QString application;
+    qint32 count = 0;
+    QString first;
+    QString second;
+    stream >> application >> count >> first >> second;
+    if (stream.status() != QDataStream::Ok) {
+        QMessageBox::warning(this, "Ошибка", "Не удалось прочитать бинарные данные."); return;
+    }
+    QMessageBox::information(this, "Бинарные данные",
+        QString("%1\\nКоличество: %2\\n%3\\n%4").arg(application).arg(count).arg(first, second));
 }
